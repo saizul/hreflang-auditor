@@ -53,7 +53,8 @@ A full sample is in [`examples/sample-report.txt`](examples/sample-report.txt) a
   that mix http and https.
 - **Polite async crawler.** `httpx` with a global concurrency limit, retries with
   backoff for 429/5xx/network errors, a per-request delay, a body size cap and a
-  URL budget. robots.txt is fetched once per origin and obeyed by default.
+  URL budget. robots.txt is fetched once per origin and obeyed by default, with
+  RFC 9309 matching: longest rule wins, `*` and `$` wildcards, merged groups.
   Redirects are recorded, not silently followed, so a redirecting hreflang target
   is reported precisely.
 - **Reports.** Text for the terminal, JSON for pipelines, CSV for spreadsheets
@@ -474,9 +475,12 @@ script and installs the built wheel to make sure the code tables are packaged.
 - **Google behaviour is approximated.** Rules are based on the public
   documentation; how Google weighs a partially broken cluster is not public.
   `--ignore-robots` exists for your own sites only.
-- **robots.txt semantics** come from Python's `urllib.robotparser`, which does not
-  implement every extension Google supports (for example `*` and `$` wildcards
-  inside paths are matched literally). A 5xx or unreachable robots.txt blocks the
+- **robots.txt semantics** follow RFC 9309 and Google's documentation: groups
+  for the same product token are merged with `*` as the fallback, the longest
+  matching rule wins (`allow` on a tie), `*` and a trailing `$` are wildcards,
+  paths are compared after percent-encoding normalisation and content after
+  500 KiB is ignored. Google's tolerance of misspelled field names
+  (`dissallow`) is not reproduced. A 5xx or unreachable robots.txt blocks the
   origin, as Google does.
 - **Code tables are static.** The ISO tables were compiled for this release; the
   script list is a curated subset, so an unknown script is only a warning.
