@@ -37,6 +37,17 @@ All notable changes to this project are documented here. The format follows
 - Python 3.10 or newer is required, matching the versions tested in CI
   (3.10 to 3.13).
 
+### Fixed
+
+- robots.txt rules are now evaluated as RFC 9309 and Google do instead of with
+  `urllib.robotparser`. The longest matching rule wins (`allow` on a tie)
+  instead of the first matching line, so `Disallow: /` followed by
+  `Allow: /en/` no longer reports `/en/` targets as `target-blocked`. `*` and a
+  trailing `$` work as wildcards, groups that name the same agent are merged
+  (the `*` group is used only when no group names the agent), paths and URLs
+  are compared after percent-encoding normalisation, `/robots.txt` is always
+  allowed and content after 500 KiB is ignored.
+
 ## [0.1.0] - 2026-11-12
 
 ### Added
